@@ -450,7 +450,7 @@ class ResearchTools:
                 "source": "browser-search / SearXNG",
                 "status": "unavailable",
                 "message": str(exc),
-                "suggestion": "Start integrations/browser-search with START_BROWSER_SEARCH.bat.",
+                "suggestion": "Start the optional browser-search stack from integrations/browser-search, or continue with structured Mantle data sources.",
             }
 
     async def browse_web_page(self, url: str, max_chars: int = 12_000) -> dict[str, Any]:
@@ -473,7 +473,7 @@ class ResearchTools:
                 "query": query,
                 "status": "unavailable",
                 "message": str(exc),
-                "suggestion": "Run START_BROWSER_SEARCH.bat and verify Docker/CloakBrowser health.",
+                "suggestion": "Start the optional browser-search stack and verify Docker/Camofox/CloakBrowser health.",
             }
 
     async def dispatch(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:

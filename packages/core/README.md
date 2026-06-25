@@ -1,6 +1,8 @@
 # @mantleio/mantle-core
 
-Shared business logic for Mantle L2 tooling — chain reads, DeFi queries, and unsigned transaction building.
+Shared Mantle L2 business logic for chain reads, DeFi queries, registry lookups, endpoint policy, and unsigned transaction construction.
+
+This package is used by both `@mantleio/mantle-cli` and `@mantleio/mantle-mcp`.
 
 ## Install
 
@@ -8,28 +10,41 @@ Shared business logic for Mantle L2 tooling — chain reads, DeFi queries, and u
 npm install @mantleio/mantle-core
 ```
 
-## What's included
+## Contents
 
-- **tools/** — callable handlers for chain, registry, account, token, DeFi, indexer, and diagnostics operations
-- **lib/** — shared helpers: viem clients, network normalization, token registry, endpoint policy, contract ABIs
-- **config/** — chain configs, token lists, protocol metadata, DEX pairs, Aave reserves
-- **errors.ts** — `MantleMcpError` error class
-- **types.ts** — `Tool`, `Resource`, `Network` type definitions
-- **capability-catalog.ts** — structured tool metadata for LLM discovery
+| Area | Purpose |
+| --- | --- |
+| `tools/` | Callable handlers for chain, registry, account, token, DeFi, indexer, and diagnostics operations |
+| `lib/` | Viem clients, network normalization, token registry, endpoint policy, and contract helpers |
+| `config/` | Chain configs, token lists, protocol metadata, DEX pairs, and Aave reserves |
+| `capability-catalog.ts` | Structured capability metadata for agents and CLIs |
+| `errors.ts` | `MantleMcpError` |
+| `types.ts` | Shared TypeScript types |
 
 ## Usage
 
 ```ts
 import { allTools } from "@mantleio/mantle-core/tools/index.js";
 
-const result = await allTools["mantle_getChainInfo"].handler({ network: "mainnet" });
+const result = await allTools["mantle_getChainInfo"].handler({
+  network: "mainnet",
+});
+
 console.log(result);
 ```
 
-## Related packages
+## Development
 
-- [`@mantleio/mantle-cli`](https://www.npmjs.com/package/@mantleio/mantle-cli) — CLI interface built on mantle-core
-- [`@mantleio/mantle-mcp`](https://www.npmjs.com/package/@mantleio/mantle-mcp) — MCP server for AI agents
+```bash
+npm install
+npm run build -w packages/core
+npm run typecheck -w packages/core
+```
+
+## Related Packages
+
+- [`@mantleio/mantle-cli`](../cli/README.md) - CLI interface built on mantle-core
+- [`@mantleio/mantle-mcp`](../mcp/README.md) - MCP server for AI agents
 
 ## License
 

@@ -1,10 +1,15 @@
-# Mantle MCP Docs Site
+# Manti Documentation Site
 
-This directory hosts the Nextra documentation site for Mantle MCP.
+This directory contains the Nextra documentation site for the Mantle MCP and Manti research-agent workflow.
 
 ## Scope
 
-Current content is aligned to implementation status up to **v0.1.0**.
+The docs cover:
+
+- Mantle MCP concepts and package usage
+- External agent integration patterns
+- Skills and capability routing
+- Architecture notes for the read-only research agent
 
 ## Run Locally
 
@@ -21,4 +26,10 @@ cd docs
 HOME=$PWD npm run build
 ```
 
-Setting `HOME=$PWD` avoids cache write issues in restricted environments.
+Setting `HOME=$PWD` keeps cache writes inside the docs directory, which helps in restricted environments.
+
+## Related Files
+
+- Root project README: `../README.md`
+- Vietnamese implementation guide: `../RESEARCH_AGENT_GUIDE_VI.md`
+- MCP package README: `../packages/mcp/README.md`

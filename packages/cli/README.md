@@ -1,6 +1,8 @@
 # @mantleio/mantle-cli
 
-CLI for Mantle L2 chain reads, DeFi queries, swaps, LP, and Aave operations.
+Command-line interface for Mantle L2 chain reads, registry lookups, DeFi queries, swaps, LP operations, and Aave workflows.
+
+The CLI is built on `@mantleio/mantle-core`. Transaction-building commands return unsigned payloads; they do not sign or broadcast.
 
 ## Install
 
@@ -8,15 +10,15 @@ CLI for Mantle L2 chain reads, DeFi queries, swaps, LP, and Aave operations.
 npm install -g @mantleio/mantle-cli
 ```
 
-Or use directly with npx:
+Or run with `npx`:
 
 ```bash
 npx @mantleio/mantle-cli chain info
 ```
 
-## Discover Commands First
+## Discover Capabilities
 
-If you're using the CLI for the first time, start with the capability catalog to see what is available before choosing a command:
+Start with the catalog when you are not sure which command to use:
 
 ```bash
 mantle-cli catalog list --json
@@ -24,9 +26,9 @@ mantle-cli catalog search "swap" --json
 mantle-cli catalog show mantle_buildSwap --json
 ```
 
-The catalog exposes each capability's category, wallet requirements, and exact CLI command template.
+The catalog exposes each capability category, wallet requirement, and CLI command template.
 
-## Usage
+## Common Commands
 
 ```bash
 mantle-cli chain info
@@ -38,17 +40,27 @@ mantle-cli diagnostics rpc-health
 mantle-cli --help
 ```
 
-### Options
+## Options
 
-- `--json` — output raw JSON
-- `--no-color` — disable colored output
-- `-n, --network <network>` — target network: mainnet (default) or sepolia
-- `--rpc-url <url>` — override RPC endpoint
+| Option | Purpose |
+| --- | --- |
+| `--json` | Return raw JSON |
+| `--no-color` | Disable colored output |
+| `-n, --network <network>` | Select `mainnet` or `sepolia`; default is `mainnet` |
+| `--rpc-url <url>` | Override the configured RPC endpoint |
 
-## Related packages
+## Development
 
-- [`@mantleio/mantle-core`](https://www.npmjs.com/package/@mantleio/mantle-core) — shared Mantle L2 business logic
-- [`@mantleio/mantle-mcp`](https://www.npmjs.com/package/@mantleio/mantle-mcp) — MCP server for AI agents
+```bash
+npm install
+npm run build -w packages/cli
+npm run typecheck -w packages/cli
+```
+
+## Related Packages
+
+- [`@mantleio/mantle-core`](../core/README.md) - shared Mantle business logic
+- [`@mantleio/mantle-mcp`](../mcp/README.md) - MCP server for AI agents
 
 ## License
 

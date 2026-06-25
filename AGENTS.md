@@ -71,11 +71,11 @@ Do not use browser search as a substitute for Mantle MCP, verified contracts, pr
 ## Main commands
 
 ```powershell
-# One-click UI
-.\RUN_AGENT.bat
+# UI
+streamlit run research_agent/ui.py
 
-# Optional browser stack
-.\START_BROWSER_SEARCH.bat
+# CLI
+python -m research_agent.cli
 
 # Python verification
 .\.venv\Scripts\python.exe -m pytest -q tests_python

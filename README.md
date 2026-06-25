@@ -1,194 +1,168 @@
-# mantle-agent-scaffold
+# Manti - Mantle DeFi Research Agent
 
-Mantle MCP server for AI agents. Provides read and write tools for DeFi operations on Mantle L2 — swap, LP, lending (Aave V3), token approvals, and more. All write tools return unsigned transaction payloads; they never hold private keys or broadcast.
+Manti is a read-only research assistant for Mantle DeFi. It combines the official Mantle Agent Scaffold MCP server with a Python research layer, live market data, trend analysis, source tracing, and a Streamlit interface.
 
-Supported protocols: **Merchant Moe**, **Agni Finance**, **Fluxion**, **Aave V3**.
+The project is designed for evidence-based research, not transaction execution. It does not request private keys, sign transactions, or broadcast transactions.
 
-## Install as MCP Server
+## Highlights
 
-Add to your `.mcp.json` or Claude Code `settings.json`:
+- Single Manti interface for Mantle DeFi research
+- Official Mantle MCP integration for chain and protocol truth
+- Live Aave, Fluxion, DexScreener, DefiLlama, CoinGecko, Bybit, and Mantle source routing
+- Trend analysis with explicit `insufficient_history` handling
+- Source trace, observation time, warnings, and confidence on research output
+- Optional local browser-search fallback through SearXNG, Camofox, and CloakBrowser
+- Free local LLM path with Ollama and `qwen3:4b`
+- Windows one-click launcher for demo use
 
-```json
-{
-  "mcpServers": {
-    "mantle": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@mantleio/mantle-mcp"]
-    }
-  }
-}
+## What Manti Can Answer
+
+- Current Mantle DeFi metrics such as TVL, supplied TVL, liquidity, volume, and yield
+- Aave and Fluxion research summaries with caveats
+- Historical direction when at least two time-separated observations exist
+- MNT market context without treating price movement as DeFi causality
+- Source-backed qualitative context from public pages when structured APIs are insufficient
+
+Research output is informational only and is not financial advice.
+
+## Architecture
+
+```text
+User
+  -> Streamlit UI / Python CLI
+  -> research_agent agent loop
+  -> narrow research tools
+  -> Mantle MCP / structured APIs / optional browser stack
+  -> source trace + warnings + confidence
 ```
 
-Restart your agent after adding the config. `npx` will fetch the package from npm and start the MCP server over stdio.
+Important paths:
 
-## Available Tools
+| Path | Purpose |
+| --- | --- |
+| `research_agent/agent.py` | Unified LLM tool loop |
+| `research_agent/tools.py` | Callable research tools |
+| `research_agent/data_sources.py` | Structured market and public API sources |
+| `research_agent/mantle_mcp.py` | Python client for the official Mantle MCP server |
+| `research_agent/browser_search.py` | SearXNG -> Camofox -> CloakBrowser orchestration |
+| `research_agent/ui.py` | Streamlit UI |
+| `packages/core` | Shared Mantle TypeScript business logic |
+| `packages/cli` | Mantle CLI package |
+| `packages/mcp` | Mantle MCP server package |
+| `skills/` | Mantle skills submodule |
+| `integrations/browser-search` | Optional upstream browser-search submodule |
+| `integrations/camofox-browser` | Optional upstream Camofox submodule |
 
-### Read Tools (query on-chain state)
+## Quick Start
 
-| Tool | Purpose |
-|------|---------|
-| `mantle_getBalance` | Native MNT balance |
-| `mantle_getTokenBalances` | ERC-20 balances for multiple tokens |
-| `mantle_getAllowances` | Check token approvals for a spender |
-| `mantle_getSwapQuote` | Get swap price quote from a DEX |
-| `mantle_getPoolLiquidity` | Pool reserves and TVL |
-| `mantle_getPoolOpportunities` | Discover LP opportunities for a token |
-| `mantle_getLendingMarkets` | Aave V3 market data (APY, utilization) |
-| `mantle_getProtocolTvl` | Protocol-level TVL |
-| `mantle_resolveToken` | Resolve symbol → address + decimals |
-| `mantle_resolveAddress` | Resolve protocol name → contract address |
-| `mantle_validateAddress` | Verify an address is valid and active |
-| `mantle_getChainInfo` | Chain ID, RPC, explorer URLs |
-| `mantle_getChainStatus` | Block height, gas price |
-| `mantle_getTokenPrices` | USD prices for tokens |
-| `mantle_getTokenInfo` | Token metadata (name, symbol, decimals) |
-| `mantle_querySubgraph` | Query subgraph endpoints |
-| `mantle_queryIndexerSql` | Query SQL indexer |
-| `mantle_checkRpcHealth` | RPC endpoint health check |
-| `mantle_probeEndpoint` | Probe custom endpoint |
+Requirements:
 
-### Write Tools (build unsigned transactions)
+- Git
+- Node.js 20 or newer
+- Python 3.11 or newer
+- npm
+- Optional: Docker Desktop for browser-search
+- Optional: Ollama for free local inference
 
-Every write tool returns an `unsigned_tx` object with `{ to, data, value, chainId }`. The caller must sign and broadcast externally.
+Install dependencies:
 
-| Tool | Purpose | Supported Protocols |
-|------|---------|-------------------|
-| `mantle_buildApprove` | ERC-20 approve (whitelist-enforced) | Any whitelisted spender |
-| `mantle_buildWrapMnt` | Wrap MNT → WMNT | WMNT |
-| `mantle_buildUnwrapMnt` | Unwrap WMNT → MNT | WMNT |
-| `mantle_buildSwap` | Swap tokens | Agni, Fluxion, Merchant Moe |
-| `mantle_buildAddLiquidity` | Add LP position | Agni, Fluxion, Merchant Moe |
-| `mantle_buildRemoveLiquidity` | Remove LP position | Agni, Fluxion, Merchant Moe |
-| `mantle_buildAaveSupply` | Deposit into Aave V3 | Aave V3 |
-| `mantle_buildAaveBorrow` | Borrow from Aave V3 | Aave V3 |
-| `mantle_buildAaveRepay` | Repay Aave V3 debt | Aave V3 |
-| `mantle_buildAaveWithdraw` | Withdraw from Aave V3 | Aave V3 |
-
-## DeFi Workflow
-
-The standard execution flow for any DeFi operation:
-
-```
-1. READ   — Check balances, get quotes, check allowances
-2. BUILD  — Call mantle_build* to get unsigned_tx
-3. SHOW   — Present human_summary to user for confirmation
-4. SIGN   — Sign and broadcast the unsigned_tx externally
-5. WAIT   — Wait for tx confirmation before next step
-6. REPEAT — Continue with next operation in the sequence
-```
-
-### Example: Swap 10 MNT → USDC on Agni
-
-```
-Step 1: mantle_buildWrapMnt({ amount: "10" })
-        → sign & broadcast → 10 WMNT
-
-Step 2: mantle_getSwapQuote({ provider: "agni", token_in: "WMNT", token_out: "USDC", amount_in: "10" })
-        → estimated: ~8.5 USDC
-
-Step 3: mantle_buildApprove({ token: "WMNT", spender: "0x319B69888b0d11cEC22caA5034e25FfFBDc88421", amount: "10" })
-        → sign & broadcast
-
-Step 4: mantle_buildSwap({ provider: "agni", token_in: "WMNT", token_out: "USDC", amount_in: "10", recipient: "0xYOUR_WALLET", fee_tier: 3000 })
-        → sign & broadcast → receive USDC
-```
-
-### Example: Add WMNT-USDe LP on Merchant Moe
-
-```
-Step 1: Wrap MNT → WMNT (mantle_buildWrapMnt)
-Step 2: Swap half WMNT → USDe (mantle_buildSwap, provider: "merchant_moe")
-Step 3: Approve WMNT for LB Router (mantle_buildApprove, spender: "0x013e138EF6008ae5FDFDE29700e3f2Bc61d21E3a")
-Step 4: Approve USDe for LB Router (mantle_buildApprove)
-Step 5: Add liquidity (mantle_buildAddLiquidity, provider: "merchant_moe")
-```
-
-## Whitelisted Contracts
-
-Write tools enforce a whitelist. Only these contracts can be used as `spender` in approve or as swap/LP targets:
-
-| Protocol | Contract | Address |
-|----------|----------|---------|
-| Merchant Moe | MoeRouter | `0xeaEE7EE68874218c3558b40063c42B82D3E7232a` |
-| Merchant Moe | LB Router V2.2 | `0x013e138EF6008ae5FDFDE29700e3f2Bc61d21E3a` |
-| Agni | SwapRouter | `0x319B69888b0d11cEC22caA5034e25FfFBDc88421` |
-| Agni | PositionManager | `0x218bf598D1453383e2F4AA7b14fFB9BfB102D637` |
-| Fluxion | SwapRouter | `0x5628a59df0ecac3f3171f877a94beb26ba6dfaa0` |
-| Fluxion | PositionManager | `0x2b70c4e7ca8e920435a5db191e066e9e3afd8db3` |
-| Aave V3 | Pool | `0x458F293454fE0d67EC0655f3672301301DD51422` |
-| Aave V3 | WETHGateway | `0x9C6cCAC66b1c9AbA4855e2dD284b9e16e41E06eA` |
-| WMNT | WMNT | `0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8` |
-
-## Safety Rules
-
-1. **Never hold private keys** — all `mantle_build*` tools return unsigned payloads only
-2. **Verify addresses first** — use `mantle_resolveAddress` / `mantle_resolveToken` before building transactions
-3. **Get a quote before swapping** — call `mantle_getSwapQuote` to know expected output
-4. **Show `human_summary`** — every build tool returns a human-readable summary; present it to the user before signing
-5. **MNT is the gas token** — not ETH; all gas estimates are in MNT
-6. **Never fabricate calldata** — always use the build tools; do not construct transaction data manually
-
-## Skills
-
-Skills provide domain-specific workflows. The local `skills/` checkout is pinned to the external [mantle-xyz/mantle-skills](https://github.com/mantle-xyz/mantle-skills) repository. After installing the MCP server, initialize the skills submodule:
-
-```bash
-npm run skills:init
-```
-
-To refresh the pinned checkout:
-
-```bash
-npm run skills:sync
-```
-
-Skill definitions live under `skills/skills/<skill-name>/SKILL.md`. Relevant skills for DeFi:
-
-| Skill | Purpose |
-|-------|---------|
-| `mantle-defi-operator` | DeFi venue discovery, comparison, execution planning |
-| `mantle-risk-evaluator` | Risk scoring before state-changing operations |
-| `mantle-tx-simulator` | Pre-signing simulation summaries |
-| `mantle-portfolio-analyst` | Wallet balance/allowance analysis |
-| `mantle-address-registry-navigator` | Canonical address resolution |
-
-## Local Development
-
-```bash
+```powershell
 npm install
 npm run skills:init
 npm run build
-npm start -w packages/mcp
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
-Verify:
+Create local environment config:
 
-```bash
-npm test
+```powershell
+Copy-Item .env.research.example .env
 ```
 
-## CLI
+Default local model config:
 
-```bash
-npx @mantleio/mantle-cli chain info
-npx @mantleio/mantle-cli registry resolve USDC --json
-npx @mantleio/mantle-cli token prices --tokens USDC,WETH --json
+```dotenv
+LLM_PROVIDER=openai
+OPENAI_API_KEY=ollama
+OPENAI_BASE_URL=http://localhost:11434/v1
+OPENAI_MODEL=qwen3:4b
+MANTLE_MCP_COMMAND=node
+MANTLE_MCP_ARGS=packages/mcp/dist/index.js
 ```
 
-## Packages
+Never commit `.env`.
 
-This monorepo produces three independently publishable packages:
+## Run
 
-| Package | Description |
-|---------|-------------|
-| [`@mantleio/mantle-core`](packages/core/README.md) | Shared business logic — tools, config, and chain interaction |
-| [`@mantleio/mantle-cli`](packages/cli/README.md) | CLI for chain reads, DeFi queries, and transaction building |
-| [`@mantleio/mantle-mcp`](packages/mcp/README.md) | MCP server for AI agents |
+Start the UI:
+
+```powershell
+streamlit run research_agent/ui.py
+```
+
+Run the CLI:
+
+```powershell
+python -m research_agent.cli
+```
+
+Ask one question and exit:
+
+```powershell
+python -m research_agent.cli --ask "Compare current liquidity between Fluxion and Aave on Mantle. Include sources and caveats."
+```
+
+Call a raw research tool:
+
+```powershell
+python -m research_agent.cli --tool get_defi_metrics --protocol aave
+python -m research_agent.cli --tool analyze_trend --protocol aave --metric TVL --days 7
+```
+
+## Research Rules
+
+Manti follows conservative financial-research rules:
+
+- Distinguish TVL, supplied TVL, available liquidity, volume, and yield
+- Use Mantle MCP and structured APIs before web snippets
+- Treat a trend as valid only when at least two observations exist
+- Return `null` or `unknown` instead of silently estimating missing data
+- Include observation time, source trace, warnings, and confidence
+- Treat MNT price as context, not proof of DeFi causality
+- Refuse private keys, seed phrases, signing, and broadcasting
+
+## Verification
+
+Recommended checks before pushing:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests_python
+.\.venv\Scripts\python.exe -m compileall -q research_agent
+npm run build
+git diff --check
+```
+
+For UI changes, also run the Streamlit app and verify the main research flow in the browser.
 
 ## Documentation
 
-- [Docs site](https://mantle-xyz.github.io/mantle-agent-scaffold/)
-- [External Agent Integration](https://mantle-xyz.github.io/mantle-agent-scaffold/concepts/external-agents/)
-- [Skills and MCP Usage](https://mantle-xyz.github.io/mantle-agent-scaffold/concepts/skills/)
-- [Architecture Model](https://mantle-xyz.github.io/mantle-agent-scaffold/concepts/architecture/)
+- [Vietnamese research-agent guide](RESEARCH_AGENT_GUIDE_VI.md)
+- [Docs site source](docs/README.md)
+- [Core package](packages/core/README.md)
+- [CLI package](packages/cli/README.md)
+- [MCP package](packages/mcp/README.md)
+- [Mantle skills](skills/README.md)
+
+## Security
+
+Manti is read-only. It never holds wallet secrets and never signs or broadcasts transactions. If a task requires wallet action, Manti should stop at research, simulation, or unsigned payload explanation and leave signing to the user-controlled wallet flow.
+
+See [SECURITY.md](SECURITY.md) for reporting guidance.
+
+## License
+
+MIT
