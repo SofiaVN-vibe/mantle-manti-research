@@ -28,7 +28,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc && chmod +x dist/index.js",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node -e \"if(process.platform!=='win32')require('node:fs').chmodSync('dist/index.js',0o755)\"",
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build"
   },

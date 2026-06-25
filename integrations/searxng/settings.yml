@@ -1,0 +1,19 @@
+use_default_settings: true
+
+general:
+  instance_name: "Manti Browser Search"
+
+server:
+  bind_address: "0.0.0.0"
+  port: 8080
+  secret_key: "manti-local-browser-search-only"
+  limiter: false
+  image_proxy: false
+
+search:
+  safe_search: 1
+  autocomplete: ""
+  formats:
+    - html
+    - json
+

@@ -2,3 +2,9 @@
 	path = skills
 	url = https://github.com/mantle-xyz/mantle-skills.git
 	branch = hotfix/json-file-transfer
+[submodule "integrations/browser-search"]
+	path = integrations/browser-search
+	url = https://github.com/Johell1NS/browser-search.git
+[submodule "integrations/camofox-browser"]
+	path = integrations/camofox-browser
+	url = https://github.com/jo-inc/camofox-browser.git

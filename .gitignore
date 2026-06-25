@@ -7,6 +7,11 @@ tmp/
 .env
 .env.*
 !.env.example
+!.env.research.example
+.venv/
+.data/
+__pycache__/
+.pytest_cache/
 
 # Claude Code local settings (may contain API keys)
 .claude/settings.local.json
